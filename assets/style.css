@@ -1,0 +1,347 @@
+/* learning-linux lesson stylesheet — Tufte-inspired, print-friendly */
+
+:root {
+  --text: #333;
+  --bg: #fffff8;
+  --accent: #b5381d;
+  --border: #ccc;
+  --code-bg: #f5f5f0;
+  --success: #2d7d46;
+  --warning: #b5651d;
+  --danger: #b5381d;
+  --info: #1d6fb5;
+  --tier1: #e8f4e8;
+  --tier2: #fff8e1;
+  --tier3: #fde8e8;
+  --font-body: 'Palatino', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --font-mono: 'Menlo', 'Consolas', 'Monaco', 'Liberation Mono', monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --max-width: 740px;
+  --sidenote-width: 220px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.7;
+  margin: 0;
+  padding: 2rem 1rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+article {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Typography */
+
+h1 {
+  font-size: 2.2rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 2rem 0 1rem;
+  color: var(--text);
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.3;
+  margin: 2.5rem 0 0.8rem;
+  color: var(--text);
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 2rem 0 0.5rem;
+}
+
+p { margin: 1rem 0; }
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-skip-ink: auto;
+  text-underline-offset: 2px;
+}
+
+a:hover { text-decoration-thickness: 2px; }
+
+blockquote {
+  border-left: 3px solid var(--border);
+  margin: 1.5rem 0;
+  padding: 0.5rem 0 0.5rem 1.5rem;
+  font-style: italic;
+  color: #555;
+}
+
+/* Code */
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  background: var(--code-bg);
+  padding: 0.15rem 0.35rem;
+  border-radius: 3px;
+}
+
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+/* Tables */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.92rem;
+}
+
+thead th {
+  text-align: left;
+  border-bottom: 2px solid var(--text);
+  padding: 0.5rem 0.8rem;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+td {
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid #e0e0e0;
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: 2px solid var(--text); }
+
+/* Lesson structure */
+
+.lesson-meta {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: #666;
+  margin: 0.5rem 0 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.lesson-meta span { margin-right: 1.5rem; }
+
+.mission-link {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  background: #f0f0ea;
+  padding: 0.3rem 0.6rem;
+  border-radius: 3px;
+  margin-bottom: 1rem;
+  text-decoration: none;
+  color: #555;
+}
+
+.mission-link:hover { background: #e5e5dd; }
+
+/* Exercise tiers */
+
+.tier {
+  border-radius: 6px;
+  padding: 1.2rem 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.tier-header {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.8rem;
+}
+
+.tier-1 { background: var(--tier1); }
+.tier-1 .tier-header { color: var(--success); }
+
+.tier-2 { background: var(--tier2); }
+.tier-2 .tier-header { color: var(--warning); }
+
+.tier-3 { background: var(--tier3); }
+.tier-3 .tier-header { color: var(--danger); }
+
+/* Callouts */
+
+.callout {
+  border-left: 4px solid;
+  padding: 0.8rem 1.2rem;
+  margin: 1.5rem 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.callout-info { border-color: var(--info); background: #f0f7ff; }
+.callout-warning { border-color: var(--warning); background: #fff8f0; }
+.callout-danger { border-color: var(--danger); background: #fff0f0; }
+.callout-success { border-color: var(--success); background: #f0fff4; }
+
+.callout-title {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.3rem;
+}
+
+/* Quiz widget (paired with quiz.js) */
+
+.quiz {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  background: #fafaf5;
+}
+
+.quiz-question {
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.quiz-options { list-style: none; padding: 0; margin: 0; }
+
+.quiz-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.6rem 1rem;
+  margin: 0.4rem 0;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.quiz-option:hover { border-color: var(--accent); }
+.quiz-option.correct { background: var(--tier1); border-color: var(--success); }
+.quiz-option.incorrect { background: var(--tier3); border-color: var(--danger); }
+.quiz-option.disabled { pointer-events: none; opacity: 0.7; }
+
+.quiz-feedback {
+  margin-top: 0.8rem;
+  padding: 0.6rem 1rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  display: none;
+}
+
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: var(--tier1); color: var(--success); }
+.quiz-feedback.incorrect { background: var(--tier3); color: var(--danger); }
+
+/* Anki card export section */
+
+.anki-cards {
+  border-top: 2px solid var(--border);
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+}
+
+.anki-cards h2 { font-style: normal; font-size: 1.1rem; font-weight: 700; }
+
+.anki-card {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.8rem 1rem;
+  margin: 0.6rem 0;
+  font-size: 0.9rem;
+}
+
+.anki-card .front { font-weight: 700; }
+.anki-card .back { color: #555; margin-top: 0.3rem; }
+.anki-card .tags { font-family: var(--font-sans); font-size: 0.75rem; color: #888; margin-top: 0.3rem; }
+
+/* Spaced review reminder */
+
+.review-schedule {
+  background: #f5f0ff;
+  border: 1px solid #d4c5f9;
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  margin: 2rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+
+/* Navigation */
+
+.lesson-nav {
+  display: flex;
+  justify-content: space-between;
+  margin: 3rem 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+}
+
+.lesson-nav a { text-decoration: none; }
+
+/* Footer */
+
+.lesson-footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  color: #888;
+}
+
+/* Print */
+
+@media print {
+  body { padding: 0; font-size: 11pt; }
+  article { max-width: none; }
+  .quiz-option { border: 1px solid #999; }
+  .lesson-nav, .lesson-footer { display: none; }
+  a { color: var(--text); text-decoration: none; }
+  a[href]::after { content: " (" attr(href) ")"; font-size: 0.8em; color: #666; }
+  pre { border: 1px solid #999; }
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  html { font-size: 15px; }
+  body { padding: 1rem 0.5rem; }
+  article { padding: 0 0.5rem; }
+  h1 { font-size: 1.8rem; }
+  pre { padding: 0.8rem; font-size: 0.8rem; }
+}

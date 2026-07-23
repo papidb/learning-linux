@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>0001 — What Is Linux?</title>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script src="../../assets/quiz.js"></script>
+</head>
+<body>
+  <article>
+    <a class="mission-link" href="../../MISSION.md">Mission link: this lesson gives you the first mental model behind every Linux host, container, and Kubernetes node you will touch later.</a>
+
+    <header>
+      <h1>0001: What Is Linux?</h1>
+      <p class="lesson-meta">
+        <span>Lesson 0001</span>
+        <span>Phase 1 — Linux</span>
+        <span>Week 1</span>
+        <span>Track: Night</span>
+        <span>Day 1</span>
+        <span>Date: 2026-07-13</span>
+        <span>Prerequisites: none</span>
+      </p>
+      <p>
+        Linux is easiest to understand as a stack with sharp boundaries. At the center is the <strong>kernel</strong>: the privileged core that manages hardware,
+        memory, filesystems, and processes. Outside it is <strong>user space</strong>: shells, applications, services, and utilities. Inside user space, each
+        <strong>process</strong> also has its own boundary: it gets its own virtual address space and cannot directly touch another process's memory.
+      </p>
+      <p>
+        If this model feels simple, good. Your goal tonight is not breadth. It is to leave with one durable picture you can reuse when later lessons talk
+        about files, networking, containers, systemd, and debugging.
+      </p>
+    </header>
+
+    <section>
+      <h2>The core picture</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>What lives there</th>
+            <th>Why it matters</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Kernel space</td>
+            <td>Scheduler, memory manager, device drivers, filesystem code, networking stack</td>
+            <td>Directly manages hardware and decides which process gets what resource</td>
+          </tr>
+          <tr>
+            <td>User space</td>
+            <td>Bash, <code>ls</code>, systemd, ssh, databases, web servers, terminal emulators</td>
+            <td>Most of the software you interact with runs here without direct hardware access</td>
+          </tr>
+          <tr>
+            <td>User/kernel boundary</td>
+            <td>System calls such as <code>open()</code>, <code>read()</code>, <code>write()</code>, <code>fork()</code>, <code>execve()</code></td>
+            <td>Programs ask the kernel for service instead of touching disks, RAM, or devices directly</td>
+          </tr>
+          <tr>
+            <td>Process boundary</td>
+            <td>One process separated from another process</td>
+            <td>Isolation: your shell does not get to read another program's memory unless the kernel allows it</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout callout-info">
+        <div class="callout-title">A useful correction</div>
+        <p>
+          Linux is not just “the terminal.” The terminal is one user-space program. Bash is another. <code>ls</code> is another. They all sit on top of the kernel.
+        </p>
+      </div>
+    </section>
+
+    <section class="tier tier-1">
+      <div class="tier-header">Tier 1 · Worked Example</div>
+      <h2>Walk through <code>ls /tmp</code></h2>
+      <p>
+        This command is a good microscope because it crosses both important boundaries: one process launches another, and the new program crosses into the kernel
+        to read directory data.
+      </p>
+
+      <pre><code>you type: ls /tmp
+
++-------------------------------------------------------------+
+| user space                                                  |
+|                                                             |
+| terminal emulator  ->  bash shell  ->  ls process           |
+|                           |               |                 |
+|                           | fork/exec     | open/read/write |
++---------------------------|---------------|-----------------+
+                            v               v
++-------------------------------------------------------------+
+| kernel space                                                |
+|                                                             |
+| process creation | scheduler | VFS/filesystem | tty driver  |
++---------------------------|---------------|-----------------+
+                            v               v
+                         hardware        storage device
+</code></pre>
+
+      <ol>
+        <li><strong>The terminal emulator</strong> runs in user space and sends your keystrokes to the shell process.</li>
+        <li><strong>Bash parses</strong> <code>ls /tmp</code> in user space and decides it must launch <code>ls</code>.</li>
+        <li><strong>Bash asks the kernel</strong> to create a new process. The kernel sets up a new process with its own address space. That is the process boundary.</li>
+        <li><strong>The child process becomes <code>ls</code></strong> by asking the kernel to load the program image from disk into that process.</li>
+        <li><strong><code>ls</code> cannot read the disk directly.</strong> It calls system calls such as <code>open()</code> and directory-read operations, crossing from user space into kernel space.</li>
+        <li><strong>The kernel's filesystem code</strong> resolves <code>/tmp</code>, talks to the storage layer, and returns directory entries back to the <code>ls</code> process.</li>
+        <li><strong><code>ls</code> formats the names</strong> in user space and uses <code>write()</code> to send text to standard output.</li>
+        <li><strong>The terminal emulator displays the result</strong> on your screen. You see names; Linux has already crossed several boundaries to get them there.</li>
+      </ol>
+
+      <pre><code>$ ls /tmp
+agent.sock
+session.log
+tmp-build
+</code></pre>
+
+      <div class="callout callout-success">
+        <div class="callout-title">What to remember</div>
+        <p>
+          <code>ls</code> is not the operating system. It is a user-space program asking the kernel for information. The kernel is the part that can actually speak to hardware and enforce boundaries.
+        </p>
+      </div>
+    </section>
+
+    <section class="tier tier-2">
+      <div class="tier-header">Tier 2 · Practice</div>
+      <h2>Draw the boundary yourself</h2>
+      <ol>
+        <li>Draw two large boxes: <strong>user space</strong> on top and <strong>kernel space</strong> below.</li>
+        <li>Inside user space, draw two smaller boxes labeled <strong>bash</strong> and <strong>ls</strong>. Put a line between them to show the process boundary.</li>
+        <li>Draw arrows from <strong>ls</strong> to the kernel labeled <code>open()</code>, <code>read()</code>, and <code>write()</code>.</li>
+        <li>Write down <strong>three things that happen in kernel space</strong>.</li>
+        <li>Write down <strong>three things that happen in user space</strong>.</li>
+      </ol>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">Self-check</div>
+        <p>
+          Good kernel-space answers include: handling hardware interrupts, scheduling processes, managing page allocation, resolving filesystem requests, and running device drivers.
+          Good user-space answers include: parsing shell commands, formatting <code>ls</code> output, running service logic, and drawing text in the terminal window.
+        </p>
+      </div>
+    </section>
+
+    <section class="tier tier-3">
+      <div class="tier-header">Tier 3 · Challenge</div>
+      <h2>Trace a USB drive from plug-in to mounted filesystem</h2>
+      <p>
+        Explain, in your own words, what parts of the stack are involved when you plug in a USB drive and a mounted filesystem appears. Your answer should trace the path from
+        <strong>hardware interrupt</strong> to <strong>mounted filesystem visible in user space</strong>.
+      </p>
+      <p>Use this checklist. If your explanation includes all six checkpoints, you have the right structure.</p>
+      <ol>
+        <li>A hardware event reaches the kernel through an interrupt.</li>
+        <li>A kernel driver recognizes the USB storage device.</li>
+        <li>The kernel exposes the device and filesystem interfaces.</li>
+        <li>A user-space device manager or automount logic notices the new device.</li>
+        <li>User space requests a mount; the request crosses into the kernel.</li>
+        <li>The kernel mounts the filesystem, after which user-space tools can list and open files on it.</li>
+      </ol>
+
+      <div class="callout callout-danger">
+        <div class="callout-title">Mastery gate</div>
+        <p>
+          If your answer says “the USB drive just appears in Linux,” you are skipping the boundary. The important idea is that detection starts in the kernel, but visibility and convenience often show up through user-space tooling.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Quick quiz</h2>
+
+      <div class="quiz" data-answer="1">
+        <p class="quiz-question">Which layer directly manages hardware?</p>
+        <ul class="quiz-options">
+          <li class="quiz-option" data-index="0">Shell</li>
+          <li class="quiz-option" data-index="1">Kernel</li>
+          <li class="quiz-option" data-index="2">systemd</li>
+          <li class="quiz-option" data-index="3">Bash</li>
+        </ul>
+        <div class="quiz-feedback"
+             data-correct="Correct. The kernel is the privileged core that directly manages hardware and mediates access to it."
+             data-incorrect="Not quite. Shell, systemd, and Bash are user-space programs. The kernel is the layer that directly manages hardware."></div>
+      </div>
+
+      <div class="quiz" data-answer="1">
+        <p class="quiz-question">When a program calls <code>open()</code>, what boundary does it cross?</p>
+        <ul class="quiz-options">
+          <li class="quiz-option" data-index="0">Network to disk</li>
+          <li class="quiz-option" data-index="1">User space to kernel</li>
+          <li class="quiz-option" data-index="2">Shell to terminal</li>
+          <li class="quiz-option" data-index="3">RAM to swap</li>
+        </ul>
+        <div class="quiz-feedback"
+             data-correct="Correct. open() is a system call, so the program crosses from user space into kernel space to request a service."
+             data-incorrect="Not quite. open() is the classic example of a user-space program crossing into the kernel through a system call."></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Primary source</h2>
+      <p>
+        Watch first: <a href="https://www.oreilly.com/videos/linux-fundamentals-3rd/9780135465363/">Linux Fundamentals, 3rd Edition</a> by Sander van Vugt,
+        especially clips 1.1–1.3: “Understanding the Linux Operating System,” “The Success of Linux,” and
+        <a href="https://www.oreilly.com/videos/linux-fundamentals-3rd/9780135465363/9780135465363-LFUN3E_01_01_03/">“Linux Distributions”</a>.
+        You can also jump directly to <a href="https://www.oreilly.com/videos/linux-fundamentals-3rd/9780135465363/9780135465363-LFUN3E_01_01_02/">“The Success of Linux”</a>.
+      </p>
+      <p>
+        Read second: Brian Ward, <a href="https://www.oreilly.com/library/view/how-linux-works/9781098128913/c01.xhtml">How Linux Works, 3rd Edition, Chapter 1: “The Big Picture”</a>.
+        The official book page is <a href="https://nostarch.com/howlinuxworks3">here</a>.
+      </p>
+    </section>
+
+    <div class="review-schedule">
+      Review this lesson on: July 14, 2026; July 16, 2026; July 20, 2026; August 3, 2026.
+    </div>
+
+    <div class="callout callout-info">
+      <div class="callout-title">Use the agent as your teacher</div>
+      <p>
+        After you attempt Tier 2 or Tier 3, ask followup questions. Good prompts: “Check my USB-drive trace,” “Quiz me on kernel vs user space,” or “Give me another worked example like <code>cat /etc/hosts</code>.”
+      </p>
+    </div>
+
+    <section class="anki-cards">
+      <h2>Anki card export</h2>
+
+      <div class="anki-card">
+        <div class="front">What is the kernel?</div>
+        <div class="back">The core program that manages hardware, memory, processes, and system calls.</div>
+        <div class="tags">linux phase1 week1 night</div>
+      </div>
+
+      <div class="anki-card">
+        <div class="front">What is user space?</div>
+        <div class="back">Everything that runs outside the kernel — shells, applications, services, and utilities.</div>
+        <div class="tags">linux phase1 week1 night</div>
+      </div>
+
+      <div class="anki-card">
+        <div class="front">What is a system call?</div>
+        <div class="back">The interface through which user-space programs request services from the kernel.</div>
+        <div class="tags">linux phase1 week1 night</div>
+      </div>
+
+      <div class="anki-card">
+        <div class="front">What boundary does <code>open()</code> cross?</div>
+        <div class="back">The user-space to kernel-space boundary via a system call.</div>
+        <div class="tags">linux phase1 week1 night</div>
+      </div>
+
+      <div class="anki-card">
+        <div class="front">Name 3 things managed by the kernel.</div>
+        <div class="back">Hardware, memory allocation, and process scheduling; also filesystems and networking.</div>
+        <div class="tags">linux phase1 week1 night</div>
+      </div>
+
+      <div class="anki-card">
+        <div class="front">What is a Linux distribution?</div>
+        <div class="back">A complete OS package: Linux kernel plus user-space tools, package manager, and configuration.</div>
+        <div class="tags">linux phase1 week1 night</div>
+      </div>
+
+      <div class="anki-card">
+        <div class="front">Why does a process boundary matter?</div>
+        <div class="back">It isolates one program from another so they cannot directly read or overwrite each other's memory.</div>
+        <div class="tags">linux phase1 week1 night</div>
+      </div>
+
+      <div class="anki-card">
+        <div class="front">What does the shell do when you type a command?</div>
+        <div class="back">It parses the command in user space and asks the kernel to create and run the target program.</div>
+        <div class="tags">linux phase1 week1 night</div>
+      </div>
+    </section>
+
+    <nav class="lesson-nav" aria-label="Lesson navigation">
+      <span>Previous: none</span>
+      <a href="0002-filesystem-hierarchy.html">Next: 0002-filesystem-hierarchy.html</a>
+    </nav>
+
+    <footer class="lesson-footer">
+      Week 1 · Night track · One concept only: Linux as kernel, user space, and boundaries.
+    </footer>
+  </article>
+</body>
+</html>

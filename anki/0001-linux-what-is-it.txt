@@ -1,0 +1,27 @@
+# Lesson 0001: What Is Linux?
+# Format: Front	Back	Tags	type (basic|reverse|cloze|mcq)
+
+# --- Reverse cards (concept <-> definition) ---
+What is the kernel?	The core program that manages hardware, memory, processes, and system calls	linux phase1 week1 night lesson-0001	reverse
+What is user space?	Everything that runs outside the kernel — shells, applications, services, and utilities	linux phase1 week1 night lesson-0001	reverse
+What is a system call?	The interface through which user-space programs request services from the kernel	linux phase1 week1 night lesson-0001	reverse
+What is a Linux distribution?	A complete OS package: Linux kernel + user-space tools + package manager + configuration	linux phase1 week1 night lesson-0001	reverse
+
+# --- Cloze cards (fill in the blank) ---
+The {{c1::kernel}} is the core program that manages hardware, memory, and processes	It runs in a privileged mode with direct hardware access	linux phase1 week1 night lesson-0001	cloze
+A {{c1::system call}} is how user-space programs request services from the {{c2::kernel}}	Examples: open(), read(), write(), fork(), execve()	linux phase1 week1 night lesson-0001	cloze
+{{c1::User space}} is where shells, applications, and services run — outside the kernel	The kernel mediates all hardware access on their behalf	linux phase1 week1 night lesson-0001	cloze
+The {{c1::process boundary}} isolates one program from another so they cannot read each other's memory	Enforced by the kernel through virtual address spaces	linux phase1 week1 night lesson-0001	cloze
+
+# --- MCQ cards (multiple choice) ---
+# Front: question\noption lines. Back: answer | explanation
+Which layer directly manages hardware?<br>A) Shell<br>B) Kernel<br>C) systemd<br>D) Bash	B) Kernel | The kernel is the only layer with direct hardware access. Shell, systemd, and Bash all run in user space.	linux phase1 week1 night lesson-0001	mcq
+When a program calls <code>open()</code>, what boundary does it cross?<br>A) Network to disk<br>B) User space to kernel<br>C) Shell to terminal<br>D) RAM to swap	B) User space to kernel | open() is a system call — the mechanism for crossing from user space into kernel space.	linux phase1 week1 night lesson-0001	mcq
+What happens when you type <code>ls /tmp</code> in a shell?<br>A) The shell reads the disk directly<br>B) The kernel parses your command<br>C) The shell asks the kernel to create a new process<br>D) The terminal contacts the filesystem	C) The shell asks the kernel to create a new process | Bash parses the command in user space, then uses fork/exec system calls to ask the kernel to run ls.	linux phase1 week1 night lesson-0001	mcq
+What does a Linux distribution include beyond the kernel?<br>A) Only a shell<br>B) User-space tools, package manager, and configuration<br>C) A web browser and office suite<br>D) Hardware drivers only	B) User-space tools, package manager, and configuration | A distro bundles the kernel with everything needed for a usable system — not just one tool.	linux phase1 week1 night lesson-0001	mcq
+
+# --- Basic cards (standard front -> back) ---
+What does the shell do when you type a command?	It parses the command in user space and asks the kernel to create and run the target program	linux phase1 week1 night lesson-0001	basic
+Why does a process boundary matter?	It isolates one program from another so they cannot directly read or overwrite each other's memory	linux phase1 week1 night lesson-0001	basic
+What boundary does <code>open()</code> cross?	The user-space to kernel-space boundary (via a system call)	linux phase1 week1 night lesson-0001	basic
+Name 3 things managed by the kernel	Hardware, memory allocation, process scheduling (also: filesystems, networking)	linux phase1 week1 night lesson-0001	basic

@@ -1,0 +1,6 @@
+.DS_Store
+
+# Keep personal command evidence outside git unless intentionally sharing it.
+learning-records/
+evidence/
+*.log
